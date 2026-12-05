@@ -2,6 +2,12 @@
 
 Questa repository raccoglie le mini-locandine **«Corso completato»** di Opera+. Prima di creare un nuovo badge, confrontalo con i riferimenti qui sotto. Il file SVG è la grafica del badge: non è, da solo, una credenziale Open Badge verificabile e non certifica una competenza. L’aggiunta di una grafica non richiede modifiche a JD Learn.
 
+## Requisito: disegno vettoriale nativo
+
+I nuovi badge si disegnano direttamente in SVG con forme e tracciati vettoriali. Un PNG o un’altra immagine raster dentro un involucro SVG **non è conforme**, anche se il file ha estensione `.svg`. Non usare immagini incorporate, immagini remote, `<image>`, `<foreignObject>` o data URI.
+
+I badge già pubblicati con illustrazioni PNG incorporate sono asset storici: restano riferimenti **solo visivi**, non modelli tecnici. Eventuali ridisegni vettoriali degli asset storici vanno concordati separatamente; non sostituirli in occasione di una nuova aggiunta.
+
 ## Riferimenti visivi
 
 | Badge approvato | Cosa riprendere |
@@ -9,7 +15,7 @@ Questa repository raccoglie le mini-locandine **«Corso completato»** di Opera+
 | [Il barbiere di Siviglia](il-barbiere-di-siviglia.svg) | Formato verticale stretto, marchio in alto, titolo avorio e illustrazione a grandi campiture. |
 | [La sonnambula](la-sonnambula.svg) | Angoli esterni stondati e fascia inferiore avorio incassata, con il bordino scuro visibile. |
 | [Le convenienze ed inconvenienze teatrali](le-convenienze-ed-inconvenienze-teatrali.svg) | Titolo lungo disposto su tre righe, senza abbreviazioni. |
-| [Nixon in China](nixon-in-china.svg) | Esempio recente per composizione e struttura del file SVG. |
+| [Nixon in China](nixon-in-china.svg) | Composizione recente: soggetto illustrato, titolo e fascia inferiore. |
 
 ## Regole grafiche
 
@@ -22,21 +28,20 @@ Questa repository raccoglie le mini-locandine **«Corso completato»** di Opera+
 ## Come preparare i file
 
 1. **Verifica il titolo** e cerca un eventuale duplicato in repository. In caso di omonimia, non assegnare d’ufficio un compositore o un’opera a una grafica non ancora identificata.
-2. **Usa un SVG approvato come riferimento visivo.** Se generi più disegni insieme, chiedi una sola fila di 2–4 mini-locandine con spazi bianchi tra una e l’altra, così puoi separarle senza tagliare sagoma, testo o fascia. La tavola è un file di lavoro, non un asset da pubblicare.
-3. **Esporta un file SVG autonomo per opera, nella radice della repo.** Il formato in uso incorpora un PNG senza perdita dentro l’SVG; non richiede la vettorializzazione dell’illustrazione. Ritaglia la singola locandina e incorpora il PNG come data URI Base64. Niente immagini o font remoti, script o risorse esterne. Parti da un disegno vicino alle proporzioni finali per evitare deformazioni in esportazione.
+2. **Disegna direttamente su una tavola SVG da 366 × 552.** Riprendi da un badge approvato proporzioni e impostazione, non il suo codice se contiene un raster. Costruisci l’illustrazione con elementi SVG come `<path>`, `<rect>`, `<circle>` e `<polygon>`, raggruppati per parti. Non inserire o autotracciare un PNG come passaggio ordinario.
+3. **Esporta un SVG autonomo per opera, nella radice della repo.** Converti le scritte visibili in tracciati vettoriali prima della pubblicazione, così il risultato non dipende dai font installati. Conserva il titolo dell’opera come testo nel nodo accessibile `<title>`. Niente immagini, font esterni, script o altre dipendenze.
 4. **Nomina il file** in minuscolo ASCII, con trattini tra le parole e senza punteggiatura; mantieni le grafie corrette nel disegno e nel titolo accessibile. Esempi: `pelleas-et-melisande.svg`, `l-olandese-volante.svg`, `mitridate-re-di-ponto.svg`.
 
-Esempio di richiesta per la generazione, da adattare all’opera:
+Esempio di richiesta per il disegno:
 
-> Segui il badge Opera+ allegato: mini-locandina verticale 366 × 552, angoli stondati, marchio OPERA+ con filetti, titolo «[TITOLO ESATTO]» in serif stretto avorio, [SIMBOLO DELL’OPERA] a grandi campiture su fondo [COLORE]. In basso, fascia avorio incassata con bordino scuro visibile e la sola dicitura CORSO COMPLETATO.
+> Disegna direttamente in SVG nativo. Usa solo forme e tracciati: niente immagini raster incorporate. Segui il badge Opera+ di riferimento per l’aspetto: mini-locandina 366 × 552, angoli stondati, marchio OPERA+ con filetti, titolo «[TITOLO ESATTO]» in serif stretto avorio, [SIMBOLO DELL’OPERA] a grandi campiture su fondo [COLORE]. In basso, fascia avorio incassata con bordino scuro visibile e la sola dicitura CORSO COMPLETATO.
 
 ### Struttura SVG
 
-Sostituisci `TITOLO` e `DATI_PNG_BASE64` prima di salvare. I quattro angoli fuori dalla sagoma restano trasparenti.
+Questo è uno scheletro, non un badge finito: sostituisci i commenti con i tracciati del marchio, del titolo e dell’illustrazione, poi aggiungi la dicitura inferiore come tracciati. Gli angoli fuori dalla sagoma restano trasparenti.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg"
-     xmlns:xlink="http://www.w3.org/1999/xlink"
      width="366" height="552" viewBox="0 0 366 552"
      role="img" aria-labelledby="badge-title">
   <title id="badge-title">Opera+ · TITOLO · Corso completato</title>
@@ -45,9 +50,12 @@ Sostituisci `TITOLO` e `DATI_PNG_BASE64` prima di salvare. I quattro angoli fuor
       <rect x="0" y="0" width="366" height="552" rx="18"/>
     </clipPath>
   </defs>
-  <image x="0" y="0" width="366" height="552"
-         preserveAspectRatio="none" clip-path="url(#badge-outline)"
-         xlink:href="data:image/png;base64,DATI_PNG_BASE64"/>
+  <g clip-path="url(#badge-outline)">
+    <rect width="366" height="552" fill="#103b40"/>
+    <!-- Tracciati della testata, del titolo e dell’illustrazione -->
+    <rect x="10" y="501" width="346" height="41" rx="6" fill="#fff1d2"/>
+    <!-- Tracciati della dicitura CORSO COMPLETATO -->
+  </g>
 </svg>
 ```
 
@@ -55,6 +63,6 @@ Sostituisci `TITOLO` e `DATI_PNG_BASE64` prima di salvare. I quattro angoli fuor
 
 - [ ] Aprire l’SVG renderizzato e confrontarlo fianco a fianco con uno dei riferimenti, su sfondo chiaro e scuro: controllare sagoma, bordino e fascia inferiore.
 - [ ] Leggere **il titolo e la dicitura nel disegno**, non solo nei metadati. Verificare che il titolo resti leggibile anche a circa **96 px di larghezza** e che non tocchi i bordi.
-- [ ] Verificare XML, dimensioni, `viewBox`, titolo accessibile, validità del PNG incorporato e assenza di dipendenze esterne.
+- [ ] Verificare XML, dimensioni, `viewBox`, titolo accessibile, presenza dei tracciati di illustrazione e lettering e assenza di <code>&lt;image&gt;</code>, data URI e dipendenze esterne. Ingrandire il disegno per controllare che le forme rimangano nitide.
 - [ ] Salvo richiesta esplicita, il commit contiene **solo gli SVG nuovi**. Non ridisegnare, rinominare o sostituire i badge già approvati. Se si correggono solo i bordi di un badge, conservare disegno e titolo senza rigenerarli.
 - [ ] Dopo la pubblicazione, verificare su `main` che siano presenti tutti i file richiesti e che il diff non contenga modifiche inattese.
